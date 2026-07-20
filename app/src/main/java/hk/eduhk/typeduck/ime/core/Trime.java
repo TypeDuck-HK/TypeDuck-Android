@@ -763,6 +763,17 @@ public class Trime extends LifecycleInputMethodService {
           v.setPadding(bars.left, v.getPaddingTop(), bars.right, bottom);
           return insets;
         });
+    inputRootBinding.inputRoot.addOnAttachStateChangeListener(
+        new View.OnAttachStateChangeListener() {
+          @Override
+          public void onViewAttachedToWindow(View v) {
+            // Request fresh insets after replacing the input view on API 35+.
+            ViewCompat.requestApplyInsets(v);
+          }
+
+          @Override
+          public void onViewDetachedFromWindow(View v) {}
+        });
 
     Timber.i("onCreateInputView() finish");
 
