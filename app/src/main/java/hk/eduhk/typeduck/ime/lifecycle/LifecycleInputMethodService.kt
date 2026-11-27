@@ -6,8 +6,8 @@ import androidx.annotation.CallSuper
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewTreeLifecycleOwner
 import androidx.lifecycle.coroutineScope
+import androidx.lifecycle.setViewTreeLifecycleOwner
 import kotlinx.coroutines.CoroutineScope
 
 open class LifecycleInputMethodService :
@@ -18,9 +18,8 @@ open class LifecycleInputMethodService :
     val uiScope: CoroutineScope
         get() = lifecycle.coroutineScope
 
-    final override fun getLifecycle(): Lifecycle {
-        return lifecycleRegistry
-    }
+    final override val lifecycle: Lifecycle
+        get() = lifecycleRegistry
 
     @CallSuper
     override fun onCreate() {
@@ -32,7 +31,7 @@ open class LifecycleInputMethodService :
     @CallSuper
     override fun onCreateInputView(): View? {
         val decorView = window!!.window!!.decorView
-        ViewTreeLifecycleOwner.set(decorView, this)
+        decorView.setViewTreeLifecycleOwner(this)
         return null
     }
 
