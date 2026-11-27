@@ -1,5 +1,6 @@
 package hk.eduhk.typeduck.ui.main
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
@@ -11,12 +12,18 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import hk.eduhk.typeduck.R
+import hk.eduhk.typeduck.data.AppPrefs
 import hk.eduhk.typeduck.databinding.ActivityPrefBinding
 import hk.eduhk.typeduck.ui.onboarding.OnboardingActivity
 import hk.eduhk.typeduck.util.applyTranslucentSystemBars
+import hk.eduhk.typeduck.util.setLocale
 
 class PrefActivity : AppCompatActivity() {
     private lateinit var navHostFragment: NavHostFragment
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.setLocale(AppPrefs.defaultInstance().typeDuck.interfaceLanguage))
+    }
 
     private fun onNavigateUpListener(): Boolean {
         val navController = navHostFragment.navController
