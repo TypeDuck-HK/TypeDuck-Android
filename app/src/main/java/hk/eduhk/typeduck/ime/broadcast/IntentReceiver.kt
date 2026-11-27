@@ -21,6 +21,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import hk.eduhk.typeduck.core.Rime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,8 +51,18 @@ class IntentReceiver : BroadcastReceiver(), CoroutineScope by MainScope() {
     }
 
     fun registerReceiver(context: Context) {
-        context.registerReceiver(this, IntentFilter(COMMAND_DEPLOY))
-        context.registerReceiver(this, IntentFilter(COMMAND_SYNC))
+        ContextCompat.registerReceiver(
+            context,
+            this,
+            IntentFilter(COMMAND_DEPLOY),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        ContextCompat.registerReceiver(
+            context,
+            this,
+            IntentFilter(COMMAND_SYNC),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         context.registerReceiver(this, IntentFilter(Intent.ACTION_SHUTDOWN))
     }
 
