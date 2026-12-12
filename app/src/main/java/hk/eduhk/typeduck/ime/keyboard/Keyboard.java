@@ -105,6 +105,11 @@ public class Keyboard {
     return (ScreenUtils.getScreenWidth() - mDisplayWidth) / 2;
   }
 
+  /** The width the keyboard's keys were sized for, used for centering against the actual view. */
+  public int getDisplayWidth() {
+    return mDisplayWidth;
+  }
+
   /** Creates a keyboard from the given xml key layout file. */
   public Keyboard() {
     // some magic

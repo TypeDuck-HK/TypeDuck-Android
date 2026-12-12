@@ -51,6 +51,8 @@ import android.widget.PopupWindow;
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.blankj.utilcode.util.BarUtils;
 import hk.eduhk.typeduck.BuildConfig;
 import hk.eduhk.typeduck.R;
@@ -741,6 +743,27 @@ public class Trime extends LifecycleInputMethodService {
     loadBackground();
 
     KeyboardSwitcher.newOrReset();
+
+    // Since targetSdkVersion 35, edge-to-edge is enforced: the IME window is laid out
+    // under the system navigation bar, so pad the keyboard by the nav bar insets to
+    // avoid hiding keys behind it.
+    ViewCompat.setOnApplyWindowInsetsListener(
+        inputRootBinding.inputRoot,
+        (v, insets) -> {
+          // Horizontal insets come from the navigation bars only: the side back-gesture
+          // zones (part of systemGestures) must not shrink the keyboard, or the keys
+          // overflow their designed width and clip. The bottom reserves the larger of
+          // the navigation bar and the gesture areas, so keys clear the gesture pill.
+          final androidx.core.graphics.Insets bars =
+              insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+          final int bottom =
+              Math.max(
+                  bars.bottom,
+                  insets.getInsets(WindowInsetsCompat.Type.systemGestures()).bottom);
+          v.setPadding(bars.left, v.getPaddingTop(), bars.right, bottom);
+          return insets;
+        });
+
     Timber.i("onCreateInputView() finish");
 
     return inputRootBinding.inputRoot;

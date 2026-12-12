@@ -579,7 +579,15 @@ public class KeyboardView extends View implements View.OnClickListener {
     mRepeatKeyIndex = NOT_A_KEY;
     mLongPressKey = NOT_A_KEY;
     mKeyboard = keyboard;
-    final int padding = keyboard.getPadding();
+    // Center the keys within the view's ACTUAL width when it is already laid out: the
+    // screen-width fallback (Keyboard.getPadding()) is too wide when the IME window is
+    // narrower than the display, e.g. landscape windows letterboxed for the display cutout.
+    // For the not-yet-laid-out case, onSizeChanged() recomputes this after the first layout.
+    final int viewWidth = getWidth();
+    final int padding =
+        viewWidth > 0
+            ? Math.max(0, (viewWidth - keyboard.getDisplayWidth()) / 2)
+            : keyboard.getPadding();
     setPadding(padding, 0, padding, 0);
     List<Key> keys = mKeyboard.getKeys();
     mKeys = keys.toArray(new Key[keys.size()]);
@@ -838,6 +846,16 @@ public class KeyboardView extends View implements View.OnClickListener {
   @Override
   public void onSizeChanged(final int w, final int h, final int oldw, final int oldh) {
     super.onSizeChanged(w, h, oldw, oldh);
+    // Center the keys within the ACTUAL view width, which may be narrower than the screen
+    // (e.g. landscape with a display cutout letterboxing the IME window). Keyboard.getPadding()
+    // can only use the raw screen width, so correct it here once the real size is known.
+    if (mKeyboard != null && w > 0) {
+      final int padding = Math.max(0, (w - mKeyboard.getDisplayWidth()) / 2);
+      if (padding != getPaddingLeft()) {
+        setPadding(padding, 0, padding, 0);
+        requestLayout();
+      }
+    }
     // if (mKeyboard != null) {
     // mKeyboard.resize(w, h);
     // }
